@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-kms-v1",
+  "ontologyApiName": "networkAwaiAppKms",
+  "ontologySha256": "18cecf4c8a4357b95ddfd3e1eb583fae4dc2a4651d3e6535f0e677e5b404e20a",
+  "ontologyMetadataSha256": "5754ab9b439e12911e38b5a1068faee5ab6eedf84620f7c9a651bb9385e975a8",
+  "sdkTreeSha256": "aa7fcfa8b1fcbbc3bc582b125e84fbdf79e92a06379edc7c684a4d5a8813d7ec",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "1798f30a9373fe82e59c1db704351e03b3c6cf1737c171866fd8909c1daefb12"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "38be08ee3ec543bcb7d5ae430b533f13b6ca6b8954b11a3360caab1b17e1ce78"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "6ebdb792c9eedd5b78ffd4aa1b972c14917a6aae564ab26e018bfafb1033c8a4"
+    },
+    {
+      "path": "sdk/ontology/actions/addRecipient.ts",
+      "sha256": "5bc31d9e2e310e9e4f1a3d0d405496d821560204397442d0d06d28dacdf4ebe5"
+    },
+    {
+      "path": "sdk/ontology/actions/issueAccessPolicy.ts",
+      "sha256": "5095e717edbc99f2ded76c4233c714b5d92fa66addcbe60335065dd3281dd605"
+    },
+    {
+      "path": "sdk/ontology/actions/registerKeychainItem.ts",
+      "sha256": "9f1a9ebad5c5f44925218642d2a4a104dc75c6c4a9745f71975001cfcd5c89bc"
+    },
+    {
+      "path": "sdk/ontology/actions/removeRecipient.ts",
+      "sha256": "5427074638658b4d478dba1c46199c7ddda90e9dd800a1277fd8868556c0d054"
+    },
+    {
+      "path": "sdk/ontology/actions/revokeAccessPolicy.ts",
+      "sha256": "3f87521aa61d86520dc507048ebb86520917b4c887892b4bc53130c5a16c0c81"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyJournalEntry.ts",
+      "sha256": "c2348101f7aef8e0d4e11312d6fd39991a699667af21db4d3b64ae93b99787ea"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "e4baf2a8e493aa0518ff4c373e8e5ef5c1523a790fdf3ebac9695c708756844a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "1feffd6cea516a39636eca53ca608ff935f47ccbb68d165687ffc412bcd32aeb"
+    },
+    {
+      "path": "sdk/ontology/objects/AccessPolicy.ts",
+      "sha256": "c813563744a1f5fe2f52d6775f208f68731195d802c616fb87c0eb333f1215b6"
+    },
+    {
+      "path": "sdk/ontology/objects/KeychainItem.ts",
+      "sha256": "1068df3290399ae16ad8c50dd38162b9641bc22b8067c46d7c986762aefa6b87"
+    },
+    {
+      "path": "sdk/ontology/objects/PolicyJournalEntry.ts",
+      "sha256": "6ec3a61bdda9b2e2533db7ce71b4699884457fe175bfd618a053f5c9d9bf32c5"
+    },
+    {
+      "path": "sdk/ontology/objects/PolicyVersion.ts",
+      "sha256": "5078dc1adff370162ac8847b903ae0d29b72290a7d459904fa4ca4ed172f72fd"
+    },
+    {
+      "path": "sdk/ontology/objects/RecipientDid.ts",
+      "sha256": "993a8938622d1dce20c4b6a4177e944cc19757e3e3a423c4be8ea0feb349e501"
+    },
+    {
+      "path": "sdk/ontology/objects/SigningKey.ts",
+      "sha256": "f4386c90e42eedd7fcb8c1851c75d9139ba205fe747b30176dc33eb4b504ea81"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
