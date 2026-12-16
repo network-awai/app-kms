@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AccessPolicy } from './AccessPolicy.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,40 +16,35 @@ import type {
 
 export namespace PolicyVersion {
   export type PropertyKeys =
-    | 'changeType'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'createdByDid'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'parentCid'
+    | 'isHead'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sequenceNumber'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest'
     | 'versionCid';
 
-  export interface Links {
-    readonly versionedPolicies: AccessPolicy.ObjectSet;
-  }
+  export type Links = {};
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChangeType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly changeType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CreatedByDid'
-     */
-    readonly createdByDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +66,33 @@ export namespace PolicyVersion {
     /**
      *   property status: active
      *
-     *   display name: 'ParentCid'
+     *   display name: 'IsHead'
      */
-    readonly parentCid: $PropType['string'] | undefined;
+    readonly isHead: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SequenceNumber'
+     */
+    readonly sequenceNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +141,7 @@ export interface PolicyVersion extends $ObjectTypeDefinition {
     strictProps: PolicyVersion.StrictProps;
     requiredProps: 'versionCid';
     apiName: 'PolicyVersion';
-    description: 'A specific version in the immutable version chain of an AccessPolicy, linked via supersededBy relationships.';
+    description: 'A specific version in the append-only policy version chain, linked to its predecessor and successor.';
     displayName: 'Policy Version';
     icon: {
       type: 'blueprint';
@@ -132,14 +150,12 @@ export interface PolicyVersion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {
-      versionedPolicies: $ObjectMetadata.Link<AccessPolicy, true>;
-    };
+    links: {};
     pluralDisplayName: '';
     primaryKeyApiName: 'versionCid';
     primaryKeyType: 'string';
@@ -147,21 +163,15 @@ export interface PolicyVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChangeType'
+       *   display name: 'CanonicalTargetId'
        */
-      changeType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CreatedByDid'
-       */
-      createdByDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +193,33 @@ export interface PolicyVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParentCid'
+       *   display name: 'IsHead'
        */
-      parentCid: $PropertyDef<'string', 'nullable', 'single'>;
+      isHead: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SequenceNumber'
+       */
+      sequenceNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

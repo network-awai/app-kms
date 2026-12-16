@@ -3,9 +3,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KeychainItem } from './KeychainItem.js';
 import type { RecipientDid } from './RecipientDid.js';
-import type { PolicyVersion } from './PolicyVersion.js';
 import type { SigningKey } from './SigningKey.js';
 import type { PolicyJournalEntry } from './PolicyJournalEntry.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,31 +22,38 @@ import type {
 
 export namespace AccessPolicy {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entryId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isRevoked'
     | 'issuedAt'
     | 'issuerDid'
-    | 'isSuperseded'
+    | 'ontologyVerificationState'
     | 'policyCid'
+    | 'repositoryAnchorId'
     | 'resourcePattern'
     | 'supersededByCid'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'versionCid';
+    | 'validationDigest';
 
   export interface Links {
     readonly authorizedRecipients: RecipientDid.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly governedItems: KeychainItem.ObjectSet;
-    readonly journalEntry: $SingleLinkAccessor<PolicyJournalEntry>;
+    readonly journalEntries: PolicyJournalEntry.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly signedPolicies: SigningKey.ObjectSet;
-    readonly version: $SingleLinkAccessor<PolicyVersion>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +66,6 @@ export namespace AccessPolicy {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntryId'
-     */
-    readonly entryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,15 +99,21 @@ export namespace AccessPolicy {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuperseded'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSuperseded: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PolicyCid'
      */
     readonly policyCid: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,12 +138,6 @@ export namespace AccessPolicy {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VersionCid'
-     */
-    readonly versionCid: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -166,7 +168,7 @@ export interface AccessPolicy extends $ObjectTypeDefinition {
     strictProps: AccessPolicy.StrictProps;
     requiredProps: 'policyCid';
     apiName: 'AccessPolicy';
-    description: 'A signed ES256 JWT policy that authorizes specific DIDs to read a kagitaba:// resource pattern. Identified by its deterministic policy CID (kms-sha256-<hex>).';
+    description: 'An immutable signed access policy (ES256 JWT) authorizing specific DIDs to read a kagitaba:// resource pattern.';
     displayName: 'Access Policy';
     icon: {
       type: 'blueprint';
@@ -175,22 +177,29 @@ export interface AccessPolicy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       authorizedRecipients: $ObjectMetadata.Link<RecipientDid, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       governedItems: $ObjectMetadata.Link<KeychainItem, true>;
-      journalEntry: $ObjectMetadata.Link<PolicyJournalEntry, false>;
+      journalEntries: $ObjectMetadata.Link<PolicyJournalEntry, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       signedPolicies: $ObjectMetadata.Link<SigningKey, true>;
-      version: $ObjectMetadata.Link<PolicyVersion, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'policyCid';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,12 +212,6 @@ export interface AccessPolicy extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntryId'
-       */
-      entryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -242,15 +245,21 @@ export interface AccessPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuperseded'
+       *   display name: 'OntologyVerificationState'
        */
-      isSuperseded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PolicyCid'
        */
       policyCid: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -275,12 +284,6 @@ export interface AccessPolicy extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VersionCid'
-       */
-      versionCid: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AccessPolicy';
     status: 'ACTIVE';

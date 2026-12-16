@@ -13,7 +13,9 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   AccessPolicy,
+  RepositoryAnchor,
   KeychainItem,
+  SekaiShushuDomain,
   PolicyJournalEntry,
   PolicyVersion,
   RecipientDid,

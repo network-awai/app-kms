@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyJournalEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorDid: {
-      displayName: 'ActorDid';
+    affectedCid: {
+      displayName: 'AffectedCid';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    affectedPolicyCid: {
-      displayName: 'AffectedPolicyCid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -65,11 +65,29 @@ export namespace verifyJournalEntry {
       nullable: true;
       type: 'boolean';
     };
-    occurredAt: {
-      displayName: 'OccurredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    policyCid: {
+      displayName: 'PolicyCid';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordedAt: {
+      displayName: 'RecordedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,12 @@ export namespace verifyJournalEntry {
   };
 
   /**
-   * Verify a journal entry against the legacy snapshot using the verify-legacy-snapshot tool to ensure append-only migration integrity.
+   * Cryptographically verify the integrity and signature of a policy journal entry against the append-only journal model.
    */
   export interface Params {
-    readonly actorDid: ActionParam.PrimitiveType<'string'>;
+    readonly affectedCid: ActionParam.PrimitiveType<'string'>;
 
-    readonly affectedPolicyCid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,7 +125,13 @@ export namespace verifyJournalEntry {
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly occurredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly policyCid?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace verifyJournalEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Verify a journal entry against the legacy snapshot using the verify-legacy-snapshot tool to ensure append-only migration integrity.
+     * Cryptographically verify the integrity and signature of a policy journal entry against the append-only journal model.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyJournalEntry.Params,
@@ -132,14 +156,14 @@ export namespace verifyJournalEntry {
 }
 
 /**
- * Verify a journal entry against the legacy snapshot using the verify-legacy-snapshot tool to ensure append-only migration integrity.
+ * Cryptographically verify the integrity and signature of a policy journal entry against the append-only journal model.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorDid
- * @param {ActionParam.PrimitiveType<"string">} affectedPolicyCid
+ * @param {ActionParam.PrimitiveType<"string">} affectedCid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entryId
@@ -147,14 +171,17 @@ export namespace verifyJournalEntry {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"timestamp">} [occurredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [policyCid]
+ * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyJournalEntry extends ActionDefinition<verifyJournalEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyJournalEntry';
-    description: 'Verify a journal entry against the legacy snapshot using the verify-legacy-snapshot tool to ensure append-only migration integrity.';
+    description: 'Cryptographically verify the integrity and signature of a policy journal entry against the append-only journal model.';
     displayName: 'Verify Journal Entry';
     modifiedEntities: {
       PolicyJournalEntry: {

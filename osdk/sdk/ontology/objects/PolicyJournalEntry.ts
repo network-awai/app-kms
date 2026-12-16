@@ -17,8 +17,8 @@ import type {
 
 export namespace PolicyJournalEntry {
   export type PropertyKeys =
-    | 'actorDid'
-    | 'affectedPolicyCid'
+    | 'affectedCid'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entryId'
@@ -26,27 +26,30 @@ export namespace PolicyJournalEntry {
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'occurredAt'
+    | 'ontologyVerificationState'
+    | 'policyCid'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly journalEntries: AccessPolicy.ObjectSet;
+    readonly recordedPolicy: $SingleLinkAccessor<AccessPolicy>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorDid'
+     *   display name: 'AffectedCid'
      */
-    readonly actorDid: $PropType['string'] | undefined;
+    readonly affectedCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AffectedPolicyCid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly affectedPolicyCid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +95,27 @@ export namespace PolicyJournalEntry {
     /**
      *   property status: active
      *
-     *   display name: 'OccurredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly occurredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PolicyCid'
+     */
+    readonly policyCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface PolicyJournalEntry extends $ObjectTypeDefinition {
     strictProps: PolicyJournalEntry.StrictProps;
     requiredProps: 'entryId';
     apiName: 'PolicyJournalEntry';
-    description: 'An append-only journal entry recording a mutation event (add, remove, revoke) against an AccessPolicy for audit and migration verification.';
+    description: 'An append-only journal entry recording a state transition in the policy lifecycle for audit and replay purposes.';
     displayName: 'Policy Journal Entry';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface PolicyJournalEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      journalEntries: $ObjectMetadata.Link<AccessPolicy, true>;
+      recordedPolicy: $ObjectMetadata.Link<AccessPolicy, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entryId';
@@ -161,15 +182,15 @@ export interface PolicyJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorDid'
+       *   display name: 'AffectedCid'
        */
-      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      affectedCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AffectedPolicyCid'
+       *   display name: 'CanonicalTargetId'
        */
-      affectedPolicyCid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +236,27 @@ export interface PolicyJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OccurredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PolicyCid'
+       */
+      policyCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

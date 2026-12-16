@@ -2,7 +2,7 @@
   "actionTypes": {
     "add-recipient": {
       "apiName": "add-recipient",
-      "description": "Add a new DID recipient to an active access policy, creating a new policy version with a new CID and marking the old head as supersededBy.",
+      "description": "Add a new DID recipient to an existing access policy, creating a new policy version with the old head marked as superseded.",
       "displayName": "Add Recipient",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -27,15 +36,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "entryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryId",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -106,15 +106,6 @@
           },
           "description": "",
           "displayName": "IsRevoked",
-          "required": true,
-          "typeClasses": []
-        },
-        "isSuperseded": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSuperseded",
           "required": false,
           "typeClasses": []
         },
@@ -124,7 +115,7 @@
           },
           "description": "",
           "displayName": "IssuedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "issuerDid": {
@@ -136,6 +127,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "policyCid": {
           "dataType": {
             "type": "string"
@@ -143,6 +143,15 @@
           "description": "",
           "displayName": "PolicyCid",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "resourcePattern": {
@@ -179,15 +188,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "versionCid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VersionCid",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -196,7 +196,7 @@
     },
     "issue-access-policy": {
       "apiName": "issue-access-policy",
-      "description": "Issue a new signed ES256 JWT access policy granting specified DIDs read access to a kagitaba:// resource pattern. Computes the deterministic policy CID and marks any existing head",
+      "description": "Issue a new ES256-signed access policy granting specified DIDs read access to a kagitaba:// resource pattern. Computes deterministic policy CID and records a journal entry.",
       "displayName": "Issue Access Policy",
       "operations": [
         {
@@ -205,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -221,15 +230,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "entryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryId",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -300,15 +300,6 @@
           },
           "description": "",
           "displayName": "IsRevoked",
-          "required": true,
-          "typeClasses": []
-        },
-        "isSuperseded": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSuperseded",
           "required": false,
           "typeClasses": []
         },
@@ -318,7 +309,7 @@
           },
           "description": "",
           "displayName": "IssuedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "issuerDid": {
@@ -330,6 +321,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "policyCid": {
           "dataType": {
             "type": "string"
@@ -337,6 +337,15 @@
           "description": "",
           "displayName": "PolicyCid",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "resourcePattern": {
@@ -374,15 +383,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "versionCid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VersionCid",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.issue-access-policy",
@@ -390,7 +390,7 @@
     },
     "register-keychain-item": {
       "apiName": "register-keychain-item",
-      "description": "Register a new kagitaba keychain item and associate it with an initial access policy governing its resource URI.",
+      "description": "Register a new kagitaba keychain item in the KMS, associating it with a kagitaba:// resource URI for policy governance.",
       "displayName": "Register Keychain Item",
       "operations": [
         {
@@ -399,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -497,13 +506,13 @@
           "required": true,
           "typeClasses": []
         },
-        "ownerDid": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OwnerDid",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "policyCid": {
@@ -512,6 +521,24 @@
           },
           "description": "",
           "displayName": "PolicyCid",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -548,7 +575,7 @@
     },
     "remove-recipient": {
       "apiName": "remove-recipient",
-      "description": "Remove a DID recipient from an active access policy, creating a new policy version. Rejected if the policy head is revoked.",
+      "description": "Remove a DID recipient from an existing access policy, creating a new policy version with the old head marked as superseded.",
       "displayName": "Remove Recipient",
       "operations": [
         {
@@ -557,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -573,15 +609,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "entryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryId",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -652,15 +679,6 @@
           },
           "description": "",
           "displayName": "IsRevoked",
-          "required": true,
-          "typeClasses": []
-        },
-        "isSuperseded": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSuperseded",
           "required": false,
           "typeClasses": []
         },
@@ -670,7 +688,7 @@
           },
           "description": "",
           "displayName": "IssuedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "issuerDid": {
@@ -682,6 +700,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "policyCid": {
           "dataType": {
             "type": "string"
@@ -689,6 +716,15 @@
           "description": "",
           "displayName": "PolicyCid",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "resourcePattern": {
@@ -725,15 +761,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "versionCid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VersionCid",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -742,7 +769,7 @@
     },
     "revoke-access-policy": {
       "apiName": "revoke-access-policy",
-      "description": "Tombstone an access policy, preventing further mutations. Revoked heads reject addRecipient and removeRecipient operations.",
+      "description": "Tombstone an access policy by marking it as revoked, preventing further access grants through this policy.",
       "displayName": "Revoke Access Policy",
       "operations": [
         {
@@ -751,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -767,15 +803,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "entryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryId",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -846,15 +873,6 @@
           },
           "description": "",
           "displayName": "IsRevoked",
-          "required": true,
-          "typeClasses": []
-        },
-        "isSuperseded": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSuperseded",
           "required": false,
           "typeClasses": []
         },
@@ -864,7 +882,7 @@
           },
           "description": "",
           "displayName": "IssuedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "issuerDid": {
@@ -876,6 +894,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "policyCid": {
           "dataType": {
             "type": "string"
@@ -883,6 +910,15 @@
           "description": "",
           "displayName": "PolicyCid",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "resourcePattern": {
@@ -920,15 +956,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "versionCid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VersionCid",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.revoke-access-policy",
@@ -936,7 +963,7 @@
     },
     "verify-journal-entry": {
       "apiName": "verify-journal-entry",
-      "description": "Verify a journal entry against the legacy snapshot using the verify-legacy-snapshot tool to ensure append-only migration integrity.",
+      "description": "Cryptographically verify the integrity and signature of a policy journal entry against the append-only journal model.",
       "displayName": "Verify Journal Entry",
       "operations": [
         {
@@ -945,22 +972,22 @@
         }
       ],
       "parameters": {
-        "actorDid": {
+        "affectedCid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorDid",
+          "displayName": "AffectedCid",
           "required": true,
           "typeClasses": []
         },
-        "affectedPolicyCid": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AffectedPolicyCid",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -1070,12 +1097,39 @@
           "required": false,
           "typeClasses": []
         },
-        "occurredAt": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "policyCid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PolicyCid",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "OccurredAt",
+          "displayName": "RecordedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -1104,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-kms under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AccessPolicy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1226,7 +1272,7 @@
           "apiName": "governedItems",
           "cardinality": "MANY",
           "displayName": "governedItems",
-          "linkTypeRid": "ri.AccessPolicy.governs-access.KeychainItem",
+          "linkTypeRid": "ri.AccessPolicy.governs-keychain-item.KeychainItem",
           "objectTypeApiName": "KeychainItem",
           "status": "ACTIVE"
         },
@@ -1239,29 +1285,37 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "version",
-          "cardinality": "ONE",
-          "displayName": "version",
-          "foreignKeyPropertyApiName": "versionCid",
-          "linkTypeRid": "ri.PolicyVersion.version-chain.AccessPolicy",
-          "objectTypeApiName": "PolicyVersion",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "signedPolicies",
           "cardinality": "MANY",
           "displayName": "signedPolicies",
-          "linkTypeRid": "ri.AccessPolicy.signed-by.SigningKey",
+          "linkTypeRid": "ri.AccessPolicy.signed-by-signing-key.SigningKey",
           "objectTypeApiName": "SigningKey",
           "status": "ACTIVE"
         },
         {
-          "apiName": "journalEntry",
-          "cardinality": "ONE",
-          "displayName": "journalEntry",
-          "foreignKeyPropertyApiName": "entryId",
-          "linkTypeRid": "ri.PolicyJournalEntry.records-event.AccessPolicy",
+          "apiName": "journalEntries",
+          "cardinality": "MANY",
+          "displayName": "journalEntries",
+          "linkTypeRid": "ri.AccessPolicy.records-journal-entry.PolicyJournalEntry",
           "objectTypeApiName": "PolicyJournalEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kms-access-policy-to-repository-anchor.AccessPolicy",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kms-access-policy-to-canonical-parent.AccessPolicy",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1269,7 +1323,7 @@
         "aliases": [],
         "apiName": "AccessPolicy",
         "datasources": [],
-        "description": "A signed ES256 JWT policy that authorizes specific DIDs to read a kagitaba:// resource pattern. Identified by its deterministic policy CID (kms-sha256-<hex>).",
+        "description": "An immutable signed access policy (ES256 JWT) authorizing specific DIDs to read a kagitaba:// resource pattern.",
         "displayName": "Access Policy",
         "icon": {
           "color": "#2D72D2",
@@ -1279,6 +1333,18 @@
         "pluralDisplayName": "",
         "primaryKey": "policyCid",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AccessPolicy.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1297,18 +1363,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.AccessPolicy.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entryId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntryId",
-            "rid": "ri.AccessPolicy.entryId",
             "status": {
               "type": "active"
             },
@@ -1351,18 +1405,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSuperseded": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsSuperseded",
-            "rid": "ri.AccessPolicy.isSuperseded",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "issuedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1387,12 +1429,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AccessPolicy.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "policyCid": {
             "dataType": {
               "type": "string"
             },
             "displayName": "PolicyCid",
             "rid": "ri.AccessPolicy.policyCid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AccessPolicy.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1446,18 +1512,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "versionCid": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VersionCid",
-            "rid": "ri.AccessPolicy.versionCid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AccessPolicy",
@@ -1469,7 +1523,7 @@
     "KeychainItem": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1482,7 +1536,7 @@
           "cardinality": "ONE",
           "displayName": "governingPolicies",
           "foreignKeyPropertyApiName": "policyCid",
-          "linkTypeRid": "ri.AccessPolicy.governs-access.KeychainItem",
+          "linkTypeRid": "ri.AccessPolicy.governs-keychain-item.KeychainItem",
           "objectTypeApiName": "AccessPolicy",
           "status": "ACTIVE"
         }
@@ -1501,6 +1555,18 @@
         "pluralDisplayName": "",
         "primaryKey": "itemId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KeychainItem.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1573,12 +1639,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ownerDid": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OwnerDid",
-            "rid": "ri.KeychainItem.ownerDid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KeychainItem.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1591,6 +1657,30 @@
             },
             "displayName": "PolicyCid",
             "rid": "ri.KeychainItem.policyCid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.KeychainItem.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KeychainItem.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1643,7 +1733,7 @@
     "PolicyJournalEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1652,10 +1742,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "journalEntries",
-          "cardinality": "MANY",
-          "displayName": "journalEntries",
-          "linkTypeRid": "ri.PolicyJournalEntry.records-event.AccessPolicy",
+          "apiName": "recordedPolicy",
+          "cardinality": "ONE",
+          "displayName": "recordedPolicy",
+          "foreignKeyPropertyApiName": "policyCid",
+          "linkTypeRid": "ri.AccessPolicy.records-journal-entry.PolicyJournalEntry",
           "objectTypeApiName": "AccessPolicy",
           "status": "ACTIVE"
         }
@@ -1664,7 +1755,7 @@
         "aliases": [],
         "apiName": "PolicyJournalEntry",
         "datasources": [],
-        "description": "An append-only journal entry recording a mutation event (add, remove, revoke) against an AccessPolicy for audit and migration verification.",
+        "description": "An append-only journal entry recording a state transition in the policy lifecycle for audit and replay purposes.",
         "displayName": "Policy Journal Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1674,24 +1765,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entryId",
         "properties": {
-          "actorDid": {
+          "affectedCid": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorDid",
-            "rid": "ri.PolicyJournalEntry.actorDid",
+            "displayName": "AffectedCid",
+            "rid": "ri.PolicyJournalEntry.affectedCid",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "affectedPolicyCid": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AffectedPolicyCid",
-            "rid": "ri.PolicyJournalEntry.affectedPolicyCid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PolicyJournalEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1782,12 +1873,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "occurredAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PolicyJournalEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "policyCid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PolicyCid",
+            "rid": "ri.PolicyJournalEntry.policyCid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "OccurredAt",
-            "rid": "ri.PolicyJournalEntry.occurredAt",
+            "displayName": "RecordedAt",
+            "rid": "ri.PolicyJournalEntry.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PolicyJournalEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1828,28 +1955,19 @@
     "PolicyVersion": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [
-        {
-          "apiName": "versionedPolicies",
-          "cardinality": "MANY",
-          "displayName": "versionedPolicies",
-          "linkTypeRid": "ri.PolicyVersion.version-chain.AccessPolicy",
-          "objectTypeApiName": "AccessPolicy",
-          "status": "ACTIVE"
-        }
-      ],
+      "linkTypes": [],
       "objectType": {
         "aliases": [],
         "apiName": "PolicyVersion",
         "datasources": [],
-        "description": "A specific version in the immutable version chain of an AccessPolicy, linked via supersededBy relationships.",
+        "description": "A specific version in the append-only policy version chain, linked to its predecessor and successor.",
         "displayName": "Policy Version",
         "icon": {
           "color": "#2D72D2",
@@ -1859,12 +1977,12 @@
         "pluralDisplayName": "",
         "primaryKey": "versionCid",
         "properties": {
-          "changeType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ChangeType",
-            "rid": "ri.PolicyVersion.changeType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PolicyVersion.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1877,18 +1995,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PolicyVersion.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "createdByDid": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CreatedByDid",
-            "rid": "ri.PolicyVersion.createdByDid",
             "status": {
               "type": "active"
             },
@@ -1931,12 +2037,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parentCid": {
+          "isHead": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsHead",
+            "rid": "ri.PolicyVersion.isHead",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ParentCid",
-            "rid": "ri.PolicyVersion.parentCid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PolicyVersion.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PolicyVersion.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sequenceNumber": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SequenceNumber",
+            "rid": "ri.PolicyVersion.sequenceNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.PolicyVersion.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1989,7 +2143,7 @@
     "RecipientDid": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2011,7 +2165,7 @@
         "aliases": [],
         "apiName": "RecipientDid",
         "datasources": [],
-        "description": "A decentralized identifier (DID) authorized to read a kagitaba:// resource under an active AccessPolicy.",
+        "description": "A decentralized identifier (DID) authorized to access a keychain item under an active access policy.",
         "displayName": "Recipient DID",
         "icon": {
           "color": "#2D72D2",
@@ -2019,8 +2173,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "did",
+        "primaryKey": "didId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RecipientDid.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2033,12 +2199,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "did": {
+          "didId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Did",
-            "rid": "ri.RecipientDid.did",
+            "displayName": "DidId",
+            "rid": "ri.RecipientDid.didId",
             "status": {
               "type": "active"
             },
@@ -2105,12 +2271,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRevoked": {
+          "isRemoved": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsRevoked",
-            "rid": "ri.RecipientDid.isRevoked",
+            "displayName": "IsRemoved",
+            "rid": "ri.RecipientDid.isRemoved",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RecipientDid.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2123,6 +2301,18 @@
             },
             "displayName": "PolicyCid",
             "rid": "ri.RecipientDid.policyCid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RecipientDid.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2156,14 +2346,14 @@
         },
         "rid": "ri.RecipientDid",
         "status": "ACTIVE",
-        "titleProperty": "did"
+        "titleProperty": "didId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SigningKey": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2176,7 +2366,7 @@
           "cardinality": "ONE",
           "displayName": "signingKey",
           "foreignKeyPropertyApiName": "policyCid",
-          "linkTypeRid": "ri.AccessPolicy.signed-by.SigningKey",
+          "linkTypeRid": "ri.AccessPolicy.signed-by-signing-key.SigningKey",
           "objectTypeApiName": "AccessPolicy",
           "status": "ACTIVE"
         }
@@ -2185,7 +2375,7 @@
         "aliases": [],
         "apiName": "SigningKey",
         "datasources": [],
-        "description": "The ECDSA P-256 private key held as a Worker secret, used to sign access policy JWTs. Public key is exported for the DID document.",
+        "description": "The ECDSA P-256 public key used to sign access policies, published in the issuer DID document.",
         "displayName": "Signing Key",
         "icon": {
           "color": "#2D72D2",
@@ -2195,6 +2385,30 @@
         "pluralDisplayName": "",
         "primaryKey": "keyId",
         "properties": {
+          "algorithm": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Algorithm",
+            "rid": "ri.SigningKey.algorithm",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SigningKey.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2243,36 +2457,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPubliclyExported": {
+          "isValid": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPubliclyExported",
-            "rid": "ri.SigningKey.isPubliclyExported",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "keyAlgorithm": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "KeyAlgorithm",
-            "rid": "ri.SigningKey.keyAlgorithm",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "keyFormat": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "KeyFormat",
-            "rid": "ri.SigningKey.keyFormat",
+            "displayName": "IsValid",
+            "rid": "ri.SigningKey.isValid",
             "status": {
               "type": "active"
             },
@@ -2291,6 +2481,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "keyType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KeyType",
+            "rid": "ri.SigningKey.keyType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SigningKey.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "policyCid": {
             "dataType": {
               "type": "string"
@@ -2303,12 +2517,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rotatedAt": {
+          "publishedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RotatedAt",
-            "rid": "ri.SigningKey.rotatedAt",
+            "displayName": "PublishedAt",
+            "rid": "ri.SigningKey.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SigningKey.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2345,54 +2571,176 @@
         "titleProperty": "keyId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kmsAccessPolicyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kmsAccessPolicyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kms-access-policy-to-repository-anchor.AccessPolicy",
+          "objectTypeApiName": "AccessPolicy",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kmsAccessPolicyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kmsAccessPolicyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kms-access-policy-to-canonical-parent.AccessPolicy",
+          "objectTypeApiName": "AccessPolicy",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppKms",
-    "description": "Ontology for the hosted KMS service that issues, versions, and revokes signed ES256 JWT access policies authorizing DIDs to read kagitaba:// resource patterns.",
-    "displayName": "Kagitaba KMS Ontology",
+    "description": "Governed ontology for kagitaba keychain item access policies — issuing, versioning, and revoking ES256-signed JWT policies that authorize DIDs to read kagitaba:// resource patterns.",
+    "displayName": "Kagita KMS Access Policy Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-kms-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
