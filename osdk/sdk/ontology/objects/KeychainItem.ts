@@ -17,14 +17,17 @@ import type {
 
 export namespace KeychainItem {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
     | 'itemId'
-    | 'ownerDid'
+    | 'ontologyVerificationState'
     | 'policyCid'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'resourceUri'
     | 'updatedAt'
     | 'validationDigest';
@@ -34,6 +37,12 @@ export namespace KeychainItem {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +82,27 @@ export namespace KeychainItem {
     /**
      *   property status: active
      *
-     *   display name: 'OwnerDid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ownerDid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PolicyCid'
      */
     readonly policyCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,10 +160,10 @@ export interface KeychainItem extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       governingPolicies: $ObjectMetadata.Link<AccessPolicy, false>;
@@ -151,6 +172,12 @@ export interface KeychainItem extends $ObjectTypeDefinition {
     primaryKeyApiName: 'itemId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +217,27 @@ export interface KeychainItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OwnerDid'
+       *   display name: 'OntologyVerificationState'
        */
-      ownerDid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PolicyCid'
        */
       policyCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

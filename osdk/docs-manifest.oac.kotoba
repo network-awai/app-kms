@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for network-awai/app-kms
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.kmsaccesspolicy.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-kms")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1934)
+    (:md/sha256 "dfe15911bc0c51bc7a3bf03aff6521e4d5525917c77febbc206e4ed1c462cfdb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 3305)
+    (:md/sha256 "b3312f8d7d98d69ff0f19f767ce8f54c2066ddacbaedbb3a52e3f6cc9fe20d07"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/append-only-migration-proposal.md")
+    (:md/role :doc)
+    (:md/bytes 10038)
+    (:md/sha256 "868d790c774c34d038e58658c1596f4d713518cd0aeab57a00d7833b7680f86e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/kms-policy-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 3193)
+    (:md/sha256 "8fc60a7c4fa1e610969c03e80da049d774e2d81d7f86cf054f945ad07e29312a"))
+
+)

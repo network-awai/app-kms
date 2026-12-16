@@ -17,15 +17,18 @@ import type {
 
 export namespace RecipientDid {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'did'
+    | 'didId'
     | 'didMethod'
     | 'egressPermitted'
     | 'executionMode'
     | 'firstAuthorizedAt'
     | 'governanceStatus'
-    | 'isRevoked'
+    | 'isRemoved'
+    | 'ontologyVerificationState'
     | 'policyCid'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,15 +40,21 @@ export namespace RecipientDid {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Did'
+     *   display name: 'DidId'
      */
-    readonly did: $PropType['string'];
+    readonly didId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -79,15 +88,27 @@ export namespace RecipientDid {
     /**
      *   property status: active
      *
-     *   display name: 'IsRevoked'
+     *   display name: 'IsRemoved'
      */
-    readonly isRevoked: $PropType['boolean'] | undefined;
+    readonly isRemoved: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PolicyCid'
      */
     readonly policyCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface RecipientDid extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RecipientDid';
-  primaryKeyApiName: 'did';
+  primaryKeyApiName: 'didId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RecipientDid.ObjectSet;
     props: RecipientDid.Props;
     linksType: RecipientDid.Links;
     strictProps: RecipientDid.StrictProps;
-    requiredProps: 'did';
+    requiredProps: 'didId';
     apiName: 'RecipientDid';
-    description: 'A decentralized identifier (DID) authorized to read a kagitaba:// resource under an active AccessPolicy.';
+    description: 'A decentralized identifier (DID) authorized to access a keychain item under an active access policy.';
     displayName: 'Recipient DID';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface RecipientDid extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       authorizingPolicies: $ObjectMetadata.Link<AccessPolicy, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'did';
+    primaryKeyApiName: 'didId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,9 +187,9 @@ export interface RecipientDid extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Did'
+       *   display name: 'DidId'
        */
-      did: $PropertyDef<'string', 'non-nullable', 'single'>;
+      didId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,27 @@ export interface RecipientDid extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRevoked'
+       *   display name: 'IsRemoved'
        */
-      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRemoved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PolicyCid'
        */
       policyCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface RecipientDid extends $ObjectTypeDefinition {
     };
     rid: 'ri.RecipientDid';
     status: 'ACTIVE';
-    titleProperty: 'did';
+    titleProperty: 'didId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const RecipientDid = {
   type: 'object',
   apiName: 'RecipientDid',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'did',
+  primaryKeyApiName: 'didId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RecipientDid',

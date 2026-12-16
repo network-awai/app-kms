@@ -2,121 +2,136 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.kagitabakms.ontology
+(ontology network.awai.kmsaccesspolicy.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-kms")
-  (:iri-base "https://itonami.cloud/ns/kagitaba-kms#")
+  (:iri-base "https://itonami.cloud/ns/kms-access-policy#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kagitaba-kms/AccessPolicy
+  (class :kms-access-policy/AccessPolicy
     (:extends [:kotoba/Resource])
-    (:implements [:kagitaba-kms/DomainGovernedArtifact])
-    (:primary-key :kagitaba-kms/policyCid)
-    (:required [:kagitaba-kms/policyCid :kagitaba-kms/resourcePattern :kagitaba-kms/issuerDid :kagitaba-kms/isRevoked :kagitaba-kms/isSuperseded :kagitaba-kms/issuedAt :kagitaba-kms/supersededByCid :kagitaba-kms/versionCid :kagitaba-kms/entryId])
-    (:invariant "Every AccessPolicy version must form a single-linked list where each version's parentCid points to exactly one predecessor, and the head is")
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kms-access-policy/policyCid)
+    (:required [:kms-access-policy/policyCid :kms-access-policy/resourcePattern :kms-access-policy/issuerDid :kms-access-policy/issuedAt :kms-access-policy/isRevoked :kms-access-policy/supersededByCid])
+    (:invariant "Every AccessPolicy must have a deterministic policyCid computed as SHA-256 over canonical {resourcePattern, recipients(sorted,deduped), issu")
     (:meaning "Invariant enforcer"))
 
-  (class :kagitaba-kms/KeychainItem
+  (class :kms-access-policy/KeychainItem
     (:extends [:kotoba/Resource])
-    (:implements [:kagitaba-kms/DomainGovernedArtifact])
-    (:primary-key :kagitaba-kms/itemId)
-    (:required [:kagitaba-kms/itemId :kagitaba-kms/resourceUri :kagitaba-kms/ownerDid :kagitaba-kms/isActive :kagitaba-kms/policyCid])
-    (:invariant "Once an AccessPolicy is marked isRevoked=true, no further mutations (addRecipient, removeRecipient) are permitted. The tombstone is permanen")
-    (:meaning "State guard"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kms-access-policy/itemId)
+    (:required [:kms-access-policy/itemId :kms-access-policy/resourceUri :kms-access-policy/registeredAt :kms-access-policy/isActive :kms-access-policy/policyCid])
+    (:invariant "PolicyVersion sequenceNumbers must be strictly monotonically increasing within a chain; exactly one version per chain is marked isHead=true;")
+    (:meaning "Chain validator"))
 
-  (class :kagitaba-kms/RecipientDid
+  (class :kms-access-policy/PolicyVersion
     (:extends [:kotoba/Resource])
-    (:implements [:kagitaba-kms/DomainGovernedArtifact])
-    (:primary-key :kagitaba-kms/did)
-    (:required [:kagitaba-kms/did :kagitaba-kms/didMethod :kagitaba-kms/firstAuthorizedAt :kagitaba-kms/isRevoked :kagitaba-kms/policyCid])
-    (:invariant "The SigningKey's private key material (PKCS#8 PEM) must never be exposed as a property value or linked object. Only the public JWK (JsonWebK")
-    (:meaning "Security boundary"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kms-access-policy/versionCid)
+    (:required [:kms-access-policy/versionCid :kms-access-policy/sequenceNumber :kms-access-policy/isHead :kms-access-policy/statusLabel])
+    (:invariant "Once an AccessPolicy is marked isRevoked=true, no further addRecipient or removeRecipient actions may be applied to that policy; revocation")
+    (:meaning "Tombstone guard"))
 
-  (class :kagitaba-kms/PolicyVersion
+  (class :kms-access-policy/RecipientDid
     (:extends [:kotoba/Resource])
-    (:implements [:kagitaba-kms/DomainGovernedArtifact])
-    (:primary-key :kagitaba-kms/versionCid)
-    (:required [:kagitaba-kms/versionCid :kagitaba-kms/parentCid :kagitaba-kms/changeType :kagitaba-kms/createdByDid])
-    (:invariant "PolicyJournalEntry records are immutable once written. No entry may be deleted or modified. Entries are verified against legacy snapshots vi")
-    (:meaning "Audit trail constraint"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kms-access-policy/didId)
+    (:required [:kms-access-policy/didId :kms-access-policy/didMethod :kms-access-policy/firstAuthorizedAt :kms-access-policy/isRemoved :kms-access-policy/policyCid])
+    (:invariant "All AccessPolicy objects must be signed by a SigningKey whose algorithm is ES256 and whose keyId matches the issuer DID document verificatio")
+    (:meaning "Key provenance checker"))
 
-  (class :kagitaba-kms/SigningKey
+  (class :kms-access-policy/SigningKey
     (:extends [:kotoba/Resource])
-    (:implements [:kagitaba-kms/DomainGovernedArtifact])
-    (:primary-key :kagitaba-kms/keyId)
-    (:required [:kagitaba-kms/keyId :kagitaba-kms/keyAlgorithm :kagitaba-kms/keyFormat :kagitaba-kms/isPubliclyExported :kagitaba-kms/rotatedAt :kagitaba-kms/policyCid])
-    (:invariant "A RecipientDid may only be authorized under AccessPolicies whose resourcePattern matches the kagitaba:// URI of the KeychainItem it is linke")
-    (:meaning "Access scope validator"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kms-access-policy/keyId)
+    (:required [:kms-access-policy/keyId :kms-access-policy/keyType :kms-access-policy/algorithm :kms-access-policy/publishedAt :kms-access-policy/isValid :kms-access-policy/policyCid])
+    (:invariant "PolicyJournalEntry objects are append-only; once recordedAt is set, no property of an existing entry may be modified; new entries must refer")
+    (:meaning "Audit immutability enforcer"))
 
-  (class :kagitaba-kms/PolicyJournalEntry
+  (class :kms-access-policy/PolicyJournalEntry
     (:extends [:kotoba/Resource])
-    (:implements [:kagitaba-kms/DomainGovernedArtifact])
-    (:primary-key :kagitaba-kms/entryId)
-    (:required [:kagitaba-kms/entryId :kagitaba-kms/eventType :kagitaba-kms/affectedPolicyCid :kagitaba-kms/actorDid :kagitaba-kms/occurredAt :kagitaba-kms/isVerified])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kms-access-policy/entryId)
+    (:required [:kms-access-policy/entryId :kms-access-policy/eventType :kms-access-policy/affectedCid :kms-access-policy/recordedAt :kms-access-policy/isVerified :kms-access-policy/policyCid])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An append-only journal entry recording a mutation event (add, remove, revoke) against an AccessPolicy for audit and migration verification."))
+    (:meaning "An append-only journal entry recording a state transition in the policy lifecycle for audit and replay purposes."))
 
-  (relation :kagitaba-kms/governsAccess
-    (:from :kagitaba-kms/AccessPolicy)
-    (:to :kagitaba-kms/KeychainItem)
-    (:foreign-key :kagitaba-kms/policyCid))
+  (relation :kms-access-policy/governsKeychainItem
+    (:from :kms-access-policy/AccessPolicy)
+    (:to :kms-access-policy/KeychainItem)
+    (:foreign-key :kms-access-policy/policyCid))
 
-  (relation :kagitaba-kms/authorizesRecipient
-    (:from :kagitaba-kms/AccessPolicy)
-    (:to :kagitaba-kms/RecipientDid)
-    (:foreign-key :kagitaba-kms/policyCid))
+  (relation :kms-access-policy/authorizesRecipient
+    (:from :kms-access-policy/AccessPolicy)
+    (:to :kms-access-policy/RecipientDid)
+    (:foreign-key :kms-access-policy/policyCid))
 
-  (relation :kagitaba-kms/versionChain
-    (:from :kagitaba-kms/PolicyVersion)
-    (:to :kagitaba-kms/AccessPolicy)
-    (:foreign-key :kagitaba-kms/versionCid))
+  (relation :kms-access-policy/signedBySigningKey
+    (:from :kms-access-policy/AccessPolicy)
+    (:to :kms-access-policy/SigningKey)
+    (:foreign-key :kms-access-policy/policyCid))
 
-  (relation :kagitaba-kms/signedBy
-    (:from :kagitaba-kms/AccessPolicy)
-    (:to :kagitaba-kms/SigningKey)
-    (:foreign-key :kagitaba-kms/policyCid))
+  (relation :kms-access-policy/recordsJournalEntry
+    (:from :kms-access-policy/AccessPolicy)
+    (:to :kms-access-policy/PolicyJournalEntry)
+    (:foreign-key :kms-access-policy/policyCid))
 
-  (relation :kagitaba-kms/recordsEvent
-    (:from :kagitaba-kms/PolicyJournalEntry)
-    (:to :kagitaba-kms/AccessPolicy)
-    (:foreign-key :kagitaba-kms/entryId))
+  (cross-relation :kms-access-policy/kmsAccessPolicyToRepositoryAnchor
+    (:from :kms-access-policy/AccessPolicy)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kms-access-policy/repositoryAnchorId))
 
-  (action :kagitaba-kms/issue-access-policy
-    (:target :kagitaba-kms/AccessPolicy)
+  (cross-relation :kms-access-policy/kmsAccessPolicyToCanonicalParent
+    (:from :kms-access-policy/AccessPolicy)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kms-access-policy/canonicalTargetId))
+
+  (action :kms-access-policy/issue-access-policy
+    (:target :kms-access-policy/AccessPolicy)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Issue a new signed ES256 JWT access policy granting specified DIDs read access to a kagitaba:// resource pattern. Computes the deterministic policy CID and marks any existing head"))
+    (:meaning "Issue a new ES256-signed access policy granting specified DIDs read access to a kagitaba:// resource pattern. Computes deterministic policy CID and records a journal entry."))
 
-  (action :kagitaba-kms/add-recipient
-    (:target :kagitaba-kms/AccessPolicy)
+  (action :kms-access-policy/add-recipient
+    (:target :kms-access-policy/AccessPolicy)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Add a new DID recipient to an active access policy, creating a new policy version with a new CID and marking the old head as supersededBy."))
+    (:meaning "Add a new DID recipient to an existing access policy, creating a new policy version with the old head marked as superseded."))
 
-  (action :kagitaba-kms/remove-recipient
-    (:target :kagitaba-kms/AccessPolicy)
+  (action :kms-access-policy/remove-recipient
+    (:target :kms-access-policy/AccessPolicy)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Remove a DID recipient from an active access policy, creating a new policy version. Rejected if the policy head is revoked."))
+    (:meaning "Remove a DID recipient from an existing access policy, creating a new policy version with the old head marked as superseded."))
 
-  (action :kagitaba-kms/revoke-access-policy
-    (:target :kagitaba-kms/AccessPolicy)
+  (action :kms-access-policy/revoke-access-policy
+    (:target :kms-access-policy/AccessPolicy)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Tombstone an access policy, preventing further mutations. Revoked heads reject addRecipient and removeRecipient operations."))
+    (:meaning "Tombstone an access policy by marking it as revoked, preventing further access grants through this policy."))
 
-  (action :kagitaba-kms/register-keychain-item
-    (:target :kagitaba-kms/KeychainItem)
+  (action :kms-access-policy/register-keychain-item
+    (:target :kms-access-policy/KeychainItem)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new kagitaba keychain item and associate it with an initial access policy governing its resource URI."))
+    (:meaning "Register a new kagitaba keychain item in the KMS, associating it with a kagitaba:// resource URI for policy governance."))
 
-  (action :kagitaba-kms/verify-journal-entry
-    (:target :kagitaba-kms/PolicyJournalEntry)
+  (action :kms-access-policy/verify-journal-entry
+    (:target :kms-access-policy/PolicyJournalEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Verify a journal entry against the legacy snapshot using the verify-legacy-snapshot tool to ensure append-only migration integrity."))
+    (:meaning "Cryptographically verify the integrity and signature of a policy journal entry against the append-only journal model."))
 
 )

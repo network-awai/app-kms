@@ -17,16 +17,19 @@ import type {
 
 export namespace SigningKey {
   export type PropertyKeys =
+    | 'algorithm'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPubliclyExported'
-    | 'keyAlgorithm'
-    | 'keyFormat'
+    | 'isValid'
     | 'keyId'
+    | 'keyType'
+    | 'ontologyVerificationState'
     | 'policyCid'
-    | 'rotatedAt'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -35,6 +38,18 @@ export namespace SigningKey {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Algorithm'
+     */
+    readonly algorithm: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,21 +77,9 @@ export namespace SigningKey {
     /**
      *   property status: active
      *
-     *   display name: 'IsPubliclyExported'
+     *   display name: 'IsValid'
      */
-    readonly isPubliclyExported: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'KeyAlgorithm'
-     */
-    readonly keyAlgorithm: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'KeyFormat'
-     */
-    readonly keyFormat: $PropType['string'] | undefined;
+    readonly isValid: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +89,33 @@ export namespace SigningKey {
     /**
      *   property status: active
      *
+     *   display name: 'KeyType'
+     */
+    readonly keyType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PolicyCid'
      */
     readonly policyCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RotatedAt'
+     *   display name: 'PublishedAt'
      */
-    readonly rotatedAt: $PropType['timestamp'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface SigningKey extends $ObjectTypeDefinition {
     strictProps: SigningKey.StrictProps;
     requiredProps: 'keyId';
     apiName: 'SigningKey';
-    description: 'The ECDSA P-256 private key held as a Worker secret, used to sign access policy JWTs. Public key is exported for the DID document.';
+    description: 'The ECDSA P-256 public key used to sign access policies, published in the issuer DID document.';
     displayName: 'Signing Key';
     icon: {
       type: 'blueprint';
@@ -146,10 +167,10 @@ export interface SigningKey extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       signingKey: $ObjectMetadata.Link<AccessPolicy, false>;
@@ -158,6 +179,18 @@ export interface SigningKey extends $ObjectTypeDefinition {
     primaryKeyApiName: 'keyId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Algorithm'
+       */
+      algorithm: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,21 +218,9 @@ export interface SigningKey extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPubliclyExported'
+       *   display name: 'IsValid'
        */
-      isPubliclyExported: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'KeyAlgorithm'
-       */
-      keyAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'KeyFormat'
-       */
-      keyFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +230,33 @@ export interface SigningKey extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'KeyType'
+       */
+      keyType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PolicyCid'
        */
       policyCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RotatedAt'
+       *   display name: 'PublishedAt'
        */
-      rotatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
