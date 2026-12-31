@@ -12,5 +12,25 @@
   "routes": [
     { "pattern": "kagitaba.kotoba.cloud", "custom_domain": true }
   ],
+  "vars": {
+    // AWAI-4809: Declarative JSON array of pinned public keys for <=120s ES256/Ed25519 JWT assertions.
+    // Public keys ONLY (ADR-0093: private key fields fail closed with 503).
+    "KMS_TRUSTED_ASSERTION_KEYS": "[]",
+    // AWAI-4809: Optional same-account Cloudflare Worker Service Binding (kotobase-authn).
+    // Keep false until Track E1 ships the KMS verification RPC route on kotobase-authn and
+    // AUTHN_ALLOWED_SUBJECTS is populated alongside the services binding below.
+    "AUTHN_BINDING_ENABLED": "false",
+    "AUTHN_VERIFY_PATH": "/rpc/verify-operator",
+    "AUTHN_ALLOWED_SUBJECTS": "",
+    // AWAI-4809 transitional deprecation gate: code defaults to OFF (fail-closed) when omitted.
+    // Kept "true" temporarily on live kagitaba.kotoba.cloud while callers migrate to JWT assertions.
+    // Cutover gate: pin caller keys -> confirm zero X-Kagitaba-Auth-Mode: legacy-admin-token ->
+    // set "false" -> deploy & verify 401 on static token -> wrangler secret delete ADMIN_TOKEN.
+    "ALLOW_LEGACY_ADMIN_TOKEN": "true"
+  },
+  // Prepared Track E1 same-account Service Binding (cloud-kotoba account 4da88288dc30d9ee257f319d3c33ecf0):
+  // "services": [
+  //   { "binding": "AUTHN", "service": "kotobase-authn" }
+  // ],
   "observability": { "enabled": true }
 }

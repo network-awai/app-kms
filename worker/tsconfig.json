@@ -5,6 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": ["@cloudflare/workers-types", "vitest/globals"],
     "skipLibCheck": true

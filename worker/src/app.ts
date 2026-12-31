@@ -9,14 +9,19 @@
 // kagitaba itself stays a zero-dep library; THIS worker is the hosted KMS
 // consumer that issues the signed access policies around kagitaba items.
 
+import {
+  applyAuthHeaders,
+  authorizeMutation,
+  getAuthStatusSummary,
+  type AuthEnv,
+} from "./auth.ts";
+
 const NSID_PREFIX = "cloud.kotoba.kms.";
 const ISSUER_DID = "did:web:kagitaba.kotoba.cloud";
 const HANDLE = "kagitaba.kotoba.cloud";
 
-interface Env {
-  POLICY_STORE: KVNamespace;
+interface Env extends AuthEnv {
   KMS_SIGNING_KEY_PEM?: string;
-  ADMIN_TOKEN?: string;
 }
 
 type Rec = {
@@ -47,6 +52,7 @@ export default {
         storage: "POLICY_STORE (Workers KV)",
         adr: ["ADR-2607023000", "ADR-2607198200"],
         signingKeyLoaded: await keyImportable(env),
+        auth: getAuthStatusSummary(env),
       });
     }
     if (url.pathname === "/" && req.method === "GET") {
@@ -71,27 +77,22 @@ export default {
 
     if (method === "getAccessPolicy") return getPolicy(env, String(body.policyCid ?? ""));
 
-    // mutations require the admin bearer token
-    const denied = requireAdmin(req, env);
-    if (denied) return denied;
+    // Mutations require key-attested ES256/Ed25519 JWT assertion auth (<=120s, single-use jti),
+    // optional same-account AUTHN Service Binding, or explicit transitional ALLOW_LEGACY_ADMIN_TOKEN.
+    const auth = await authorizeMutation(req, env, method);
+    if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status);
 
+    let res: Response;
     switch (method) {
-      case "issueAccessPolicy": return issue(env, body);
-      case "addRecipient": return mutateRecipients(env, body, "add");
-      case "removeRecipient": return mutateRecipients(env, body, "remove");
-      case "revokeAccessPolicy": return revoke(env, body);
+      case "issueAccessPolicy": res = await issue(env, body); break;
+      case "addRecipient": res = await mutateRecipients(env, body, "add"); break;
+      case "removeRecipient": res = await mutateRecipients(env, body, "remove"); break;
+      case "revokeAccessPolicy": res = await revoke(env, body); break;
       default: return json({ error: "NotFound", message: `unknown method ${method}` }, 404);
     }
+    return applyAuthHeaders(res, auth);
   },
 } satisfies ExportedHandler<Env>;
-
-function requireAdmin(req: Request, env: Env): Response | null {
-  if (!env.ADMIN_TOKEN) return json({ ok: false, error: "misconfigured: ADMIN_TOKEN secret not set" }, 503);
-  const h = req.headers.get("authorization") ?? "";
-  const token = h.startsWith("Bearer ") ? h.slice(7) : req.headers.get("x-kagitaba-admin") ?? "";
-  if (!timingSafeEqual(token, env.ADMIN_TOKEN)) return json({ ok: false, error: "unauthorized" }, 401);
-  return null;
-}
 
 async function issue(env: Env, body: Record<string, unknown>): Promise<Response> {
   const resourcePattern = String(body.resourcePattern ?? "");
@@ -264,13 +265,6 @@ async function keyImportable(env: Env): Promise<boolean> {
   }
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -282,10 +276,10 @@ const LANDING = `<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 <style>body{font-family:ui-sans-serif,system-ui,sans-serif;margin:0;background:#0b0d10;color:#e8eaed;line-height:1.6}main{max-width:52rem;margin:0 auto;padding:3rem 1.5rem}h1{font-size:1.6rem}code,pre{font-family:ui-monospace,monospace;background:#151a21;padding:.15rem .4rem;border-radius:4px}pre{padding:1rem;overflow-x:auto}a{color:#7ab4ff}</style></head>
 <body><main><h1>kagitaba KMS</h1>
 <p>Access-policy issuance for <a href="https://github.com/kotoba-lang/kagitaba">kagitaba</a> keychain items (1Password-compatible vault data model, ADR-2607023000). Policies are signed ES256 JWTs; issuer <code>${ISSUER_DID}</code>.</p>
-<p>XRPC methods (prefix <code>${NSID_PREFIX}</code>): <code>issueAccessPolicy</code> / <code>getAccessPolicy</code> / <code>addRecipient</code> / <code>removeRecipient</code> / <code>revokeAccessPolicy</code>. Mutations require an admin bearer token.</p>
+<p>XRPC methods (prefix <code>${NSID_PREFIX}</code>): <code>issueAccessPolicy</code> / <code>getAccessPolicy</code> / <code>addRecipient</code> / <code>removeRecipient</code> / <code>revokeAccessPolicy</code>. Mutations require key-attested ES256/Ed25519 JWT assertion auth (&lt;=120s, single-use <code>jti</code>) or an enabled same-account AUTHN Service Binding (AWAI-4809). Static <code>ADMIN_TOKEN</code> is deprecated and disabled by default unless <code>ALLOW_LEGACY_ADMIN_TOKEN=true</code> is explicitly set for transition.</p>
 <pre>curl -s https://${HANDLE}/health
 curl -s "https://${HANDLE}/xrpc/${NSID_PREFIX}getAccessPolicy?policyCid=..."
-curl -s -X POST -H "Authorization: Bearer $ADMIN" -H 'content-type: application/json' \\
+curl -s -X POST -H "Authorization: Bearer $KMS_ASSERTION_JWT" -H 'content-type: application/json' \\
   -d '{"resourcePattern":"kagitaba://vault/demo/**","recipients":["did:example:alice"]}' \\
   https://${HANDLE}/xrpc/${NSID_PREFIX}issueAccessPolicy</pre>
 <p><a href="/.well-known/did.json">DID document</a> / <a href="/health">health</a></p>

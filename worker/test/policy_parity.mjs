@@ -16,7 +16,7 @@ const kp = await webcrypto.subtle.generateKey(
 const pkcs8 = Buffer.from(await webcrypto.subtle.exportKey("pkcs8", kp.privateKey)).toString("base64")
   .replace(/(.{64})/g, "$1\n");
 const pem = `-----BEGIN PRIVATE KEY-----\n${pkcs8}\n-----END PRIVATE KEY-----`;
-const env = { POLICY_STORE: kv, KMS_SIGNING_KEY_PEM: pem, ADMIN_TOKEN: "adm" };
+const env = { POLICY_STORE: kv, KMS_SIGNING_KEY_PEM: pem, ALLOW_LEGACY_ADMIN_TOKEN: "true", ADMIN_TOKEN: "adm" };
 
 const call = (method, body, auth) =>
   worker.fetch(new Request(`https://kms.test/xrpc/cloud.kotoba.kms.${method}`, {
@@ -26,7 +26,7 @@ const call = (method, body, auth) =>
   }), env);
 
 // guest test-auth-misconfig: secret 未設定は 503（mutation）
-const envNoSecret = { POLICY_STORE: kv, ADMIN_TOKEN: "adm" };
+const envNoSecret = { POLICY_STORE: kv, ALLOW_LEGACY_ADMIN_TOKEN: "true", ADMIN_TOKEN: "adm" };
 let r = await worker.fetch(new Request("https://kms.test/xrpc/cloud.kotoba.kms.issueAccessPolicy", {
   method: "POST", headers: { "content-type": "application/json", authorization: "Bearer adm" },
   body: JSON.stringify({ resourcePattern: "kagitaba://x/1", recipients: ["did:key:z"] }),
