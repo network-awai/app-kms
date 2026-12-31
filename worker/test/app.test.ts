@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import worker from "../src/app";
+import worker from "../src/app.ts";
 
 // ---- fakes ----
 
@@ -43,8 +43,60 @@ const GARBAGE_PEM = pemWrap("bm90LWEta2V5");
 
 const ADMIN = "test-admin-token";
 
-async function mkEnv() {
-  return { POLICY_STORE: kvStub(), KMS_SIGNING_KEY_PEM: await pemP256(), ADMIN_TOKEN: ADMIN };
+interface TestEnv {
+  POLICY_STORE: KVNamespace;
+  KMS_SIGNING_KEY_PEM?: string;
+  KMS_TRUSTED_ASSERTION_KEYS?: string;
+  ALLOW_LEGACY_ADMIN_TOKEN?: string;
+  ADMIN_TOKEN?: string;
+  signer?: CryptoKey;
+}
+
+function b64u(bytes: Uint8Array): string {
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
+async function mkEnv(): Promise<TestEnv> {
+  const botPair = (await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    true,
+    ["sign", "verify"],
+  )) as CryptoKeyPair;
+  const botPubJwk = (await crypto.subtle.exportKey("jwk", botPair.publicKey)) as JsonWebKey;
+  return {
+    POLICY_STORE: kvStub(),
+    KMS_SIGNING_KEY_PEM: await pemP256(),
+    KMS_TRUSTED_ASSERTION_KEYS: JSON.stringify([
+      { kid: "test-bot-1", issuer: "did:web:test-bot.awai.network", alg: "ES256", publicKeyJwk: botPubJwk },
+    ]),
+    signer: botPair.privateKey,
+  };
+}
+
+async function signAssertion(signer: CryptoKey): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const enc = new TextEncoder();
+  const h = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256", kid: "test-bot-1" })));
+  const p = b64u(enc.encode(JSON.stringify({
+    iss: "did:web:test-bot.awai.network",
+    aud: "https://kagitaba.kotoba.cloud",
+    iat: now,
+    exp: now + 60,
+    jti: `test-jti-${crypto.randomUUID()}`,
+  })));
+  const sig = new Uint8Array(
+    await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, signer, toArrayBuffer(enc.encode(`${h}.${p}`))),
+  );
+  return `${h}.${p}.${b64u(sig)}`;
 }
 
 function xrpc(method: string, init?: RequestInit & { search?: string }) {
@@ -52,7 +104,7 @@ function xrpc(method: string, init?: RequestInit & { search?: string }) {
   return new Request(url, init);
 }
 
-const post = (body: unknown, token = ADMIN) => ({
+const post = (body: unknown, token?: string) => ({
   method: "POST",
   headers: {
     "content-type": "application/json",
@@ -60,6 +112,9 @@ const post = (body: unknown, token = ADMIN) => ({
   },
   body: JSON.stringify(body),
 });
+
+const postAuth = async (env: TestEnv, body: unknown) =>
+  post(body, env.signer ? await signAssertion(env.signer) : undefined);
 
 const call = async (env: any, method: string, init?: any) =>
   worker.fetch(xrpc(method, init), env);
@@ -116,10 +171,29 @@ describe("auth", () => {
     expect(r.status).toBe(401);
   });
 
-  it("503s mutation when ADMIN_TOKEN unset", async () => {
-    const env = { ...(await mkEnv()), ADMIN_TOKEN: undefined };
+  it("503s mutation when no authenticator is configured", async () => {
+    const env = { POLICY_STORE: kvStub(), KMS_SIGNING_KEY_PEM: await pemP256() };
     const r = await call(env, "issueAccessPolicy", post({ resourcePattern: "kagitaba://vault/v1/**", recipients: [] }, "whatever"));
     expect(r.status).toBe(503);
+  });
+
+  it("503s static ADMIN_TOKEN unless ALLOW_LEGACY_ADMIN_TOKEN=true is explicitly enabled", async () => {
+    const env = { POLICY_STORE: kvStub(), KMS_SIGNING_KEY_PEM: await pemP256(), ADMIN_TOKEN: ADMIN };
+    const r = await call(env, "issueAccessPolicy", post({ resourcePattern: "kagitaba://vault/v1/**", recipients: [] }, ADMIN));
+    expect(r.status).toBe(503);
+  });
+
+  it("allows static ADMIN_TOKEN only behind explicit ALLOW_LEGACY_ADMIN_TOKEN=true with deprecation header", async () => {
+    const env = {
+      POLICY_STORE: kvStub(),
+      KMS_SIGNING_KEY_PEM: await pemP256(),
+      ADMIN_TOKEN: ADMIN,
+      ALLOW_LEGACY_ADMIN_TOKEN: "true",
+    };
+    const r = await call(env, "issueAccessPolicy", post({ resourcePattern: "kagitaba://vault/v1/**", recipients: [] }, ADMIN));
+    expect(r.status).toBe(201);
+    expect(r.headers.get("Deprecation")).toBe("true");
+    expect(r.headers.get("X-Kagitaba-Auth-Mode")).toBe("legacy-admin-token");
   });
 
   it("GET reads are public (no auth header needed)", async () => {
@@ -134,7 +208,7 @@ describe("policy lifecycle", () => {
 
   it("issue -> dedup -> get", async () => {
     const env = await mkEnv();
-    const a = await call(env, "issueAccessPolicy", post({ resourcePattern: pattern, recipients: ["did:example:bob", "did:example:alice"] }));
+    const a = await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: pattern, recipients: ["did:example:bob", "did:example:alice"] }));
     expect(a.status).toBe(201);
     const ai = await json(a);
     expect(ai.policyCid).toMatch(/^kms-sha256-[0-9a-f]{64}$/);
@@ -146,21 +220,21 @@ describe("policy lifecycle", () => {
     expect(claims.sub.recipients).toEqual(["did:example:alice", "did:example:bob"]);
 
     // same policy content -> same CID, deduped
-    const bi = await json(await call(env, "issueAccessPolicy", post({ resourcePattern: pattern, recipients: ["did:example:alice", "did:example:bob"] })));
+    const bi = await json(await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: pattern, recipients: ["did:example:alice", "did:example:bob"] })));
     expect(bi.deduped).toBe(true);
     expect(bi.policyCid).toBe(ai.policyCid);
   });
 
   it("rejects non-DID recipients and bad patterns", async () => {
     const env = await mkEnv();
-    expect((await call(env, "issueAccessPolicy", post({ resourcePattern: pattern, recipients: ["bob"] }))).status).toBe(400);
-    expect((await call(env, "issueAccessPolicy", post({ resourcePattern: "http://x/**", recipients: [] }))).status).toBe(400);
+    expect((await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: pattern, recipients: ["bob"] }))).status).toBe(400);
+    expect((await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: "http://x/**", recipients: [] }))).status).toBe(400);
   });
 
   it("addRecipient chains versions; get follows to head", async () => {
     const env = await mkEnv();
-    const issued = await json(await call(env, "issueAccessPolicy", post({ resourcePattern: pattern, recipients: ["did:example:alice"] })));
-    const added = await json(await call(env, "addRecipient", post({ policyCid: issued.policyCid, did: "did:example:carol" })));
+    const issued = await json(await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: pattern, recipients: ["did:example:alice"] })));
+    const added = await json(await call(env, "addRecipient", await postAuth(env, { policyCid: issued.policyCid, did: "did:example:carol" })));
     expect(added.policyCid).not.toBe(issued.policyCid);
     expect(added.supersedes).toBe(issued.policyCid);
     expect(added.policy.recipients).toEqual(["did:example:alice", "did:example:carol"]);
@@ -173,22 +247,22 @@ describe("policy lifecycle", () => {
 
   it("addRecipient of an existing DID is a dedup (no new version)", async () => {
     const env = await mkEnv();
-    const issued = await json(await call(env, "issueAccessPolicy", post({ resourcePattern: pattern, recipients: ["did:example:alice"] })));
-    const again = await json(await call(env, "addRecipient", post({ policyCid: issued.policyCid, did: "did:example:alice" })));
+    const issued = await json(await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: pattern, recipients: ["did:example:alice"] })));
+    const again = await json(await call(env, "addRecipient", await postAuth(env, { policyCid: issued.policyCid, did: "did:example:alice" })));
     expect(again.deduped).toBe(true);
     expect(again.policyCid).toBe(issued.policyCid);
   });
 
   it("removeRecipient then revoke; mutations of revoked fail", async () => {
     const env = await mkEnv();
-    const issued = await json(await call(env, "issueAccessPolicy", post({ resourcePattern: pattern, recipients: ["did:example:alice", "did:example:bob"] })));
-    const removed = await json(await call(env, "removeRecipient", post({ policyCid: issued.policyCid, did: "did:example:alice" })));
+    const issued = await json(await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: pattern, recipients: ["did:example:alice", "did:example:bob"] })));
+    const removed = await json(await call(env, "removeRecipient", await postAuth(env, { policyCid: issued.policyCid, did: "did:example:alice" })));
     expect(removed.policyCid).not.toBe(issued.policyCid);
     expect(removed.policy.recipients).toEqual(["did:example:bob"]);
 
-    const rv = await json(await call(env, "revokeAccessPolicy", post({ policyCid: removed.policyCid })));
+    const rv = await json(await call(env, "revokeAccessPolicy", await postAuth(env, { policyCid: removed.policyCid })));
     expect(rv.revoked).toBe(true);
-    expect((await call(env, "addRecipient", post({ policyCid: removed.policyCid, did: "did:example:dave" }))).status).toBe(404);
+    expect((await call(env, "addRecipient", await postAuth(env, { policyCid: removed.policyCid, did: "did:example:dave" }))).status).toBe(404);
     // get on a revoked head reports revoked, not ok
     const got = await json(await call(env, "getAccessPolicy", { method: "GET", search: `?policyCid=${removed.policyCid}` }));
     expect(got.revoked).toBe(true);
@@ -197,11 +271,11 @@ describe("policy lifecycle", () => {
 
   it("unknown nsid 404, malformed JSON 400", async () => {
     const env = await mkEnv();
-    expect((await call(env, "bogus", post({}))).status).toBe(404);
+    expect((await call(env, "bogus", await postAuth(env, {}))).status).toBe(404);
     const r2 = await worker.fetch(
       new Request("https://kagitaba.kotoba.cloud/xrpc/cloud.kotoba.kms.issueAccessPolicy", {
         method: "POST",
-        headers: { authorization: `Bearer ${ADMIN}`, "content-type": "application/json" },
+        headers: { authorization: `Bearer ${await signAssertion(env.signer!)}`, "content-type": "application/json" },
         body: "{oops",
       }),
       env,
@@ -213,7 +287,7 @@ describe("policy lifecycle", () => {
 describe("JWT signature", () => {
   it("issued policyJwt verifies against the published DID key", async () => {
     const env = await mkEnv();
-    const issued = await json(await call(env, "issueAccessPolicy", post({ resourcePattern: pattern, recipients: ["did:example:alice"] })));
+    const issued = await json(await call(env, "issueAccessPolicy", await postAuth(env, { resourcePattern: pattern, recipients: ["did:example:alice"] })));
     const jwk = (await json(await worker.fetch(new Request("https://kagitaba.kotoba.cloud/.well-known/did.json"), env))).verificationMethod[0].publicKeyJwk;
     expect(jwk.d).toBeUndefined(); // public-only: no private scalar
     expect(jwk.key_ops).toBeUndefined();
